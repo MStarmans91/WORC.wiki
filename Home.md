@@ -4,6 +4,7 @@ Welcome to the WORC wiki! WORC is a toolbox that facilitates the quick and easy 
 
 This wiki can help you with:
 - Running your first example
+- Walk through the WORC object
 - Walking through the different configuration options
 - Wrapping your own tools
 
