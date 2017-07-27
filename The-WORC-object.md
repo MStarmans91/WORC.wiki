@@ -38,6 +38,8 @@ You can off course have multiple images or ROIs per object, e.g. a liver ROI and
 
 **Note: you have to make sure the images and segmentation sources match in size.**
 
+**Note: you have to supply a configuration file for each image or feature source you append. Thus, in above example, you need to append two configurations!**
+
 ### Images and segmentations
 If you supply these, features will be computed within the segmentations on the images. They are read out using SimpleITK, which supports various image formates such as DICOM, NIFTI and MHD.
 
