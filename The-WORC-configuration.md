@@ -34,6 +34,7 @@ These fields are only important if you specified using the segmentix tool in the
 | mask | subtract, multiply    | If a mask is supplied, should the mask be subtracted from the contour or multiplied  |
 | segtype         | None, Ring     | If Ring, then a ring around the segmentation will be used as contour.|
 | segradius  | Integer     | Define the radius of the ring used if segtype is Ring  |
+| N_blobs  | Integer     | How many of the largest blobs are extracted from the segmentation. If None, no blob extraction is used|
 
 ## SelectFeatGroup
 If the PREDICT feature computation and classification tools are used, then you can do a gridsearch among the various feature groups for the optimal combination. If you do not want this, set all fields to a single value.
@@ -43,10 +44,13 @@ If the PREDICT feature computation and classification tools are used, then you c
 | shape_features          | True, False     |
 | histogram_features      | True, False     |
 | orientation_features    | True, False     |
-| texture_features        | True, False, Gabor, LBP, GLCM, GLRLM, GLSZM     |
+| texture_features        | True, False, Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    |
 | patient_features    | True, False     |
 | semantic_features    | True, False     |
 | coliage_features    | True, False     |
+| phase_features    | True, False     |
+| log_features    | True, False     |
+| vessel_features    | True, False     |
 
 ## Imagefeatures
 If using the PREDICT toolbox, you can specify some settings for the feature computation here. Also, you can select if the certain features are computed or not.
@@ -54,11 +58,17 @@ If using the PREDICT toolbox, you can specify some settings for the feature comp
 | Field                   | Possible values | Explanation               |
 | ------------------------|:---------------:|:---------------:|
 | orientation_features    | True, False     | |
-| texture_features        | True, False, Gabor, LBP, GLCM, GLRLM, GLSZM     | |
+| texture_features        | all, None, Gabor, LBP, GLCM, GLRLM, GLSZM     | |
 | coliage_features    | True, False     | |
-|image_type | CT, MR, DTI, DTI_post| Modality of images supplied.|
+| vessel_features    | True, False     | |
+| log_features    | True, False     | |
+| phase_features    | True, False     | |
+|image_type | CT, MR, DTI, DTI_post| Modality of images supplied. Determines which normalization is applied.|
 |gabor_frequencies| float(s) | Frequencies of Gabor filters used| 
 |gabor_angles| integer(s) | Angles of Gabor filters in degrees |
+| | | |
+| | | |
+| | | |
 
 ## Featsel (WIP)
 When using the PREDICT toolbox for classification, you can currently use a single feature selection program.
