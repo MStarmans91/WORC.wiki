@@ -148,7 +148,7 @@ Before performing the hyperoptimization, you can use SMOTE: Synthetic Minority O
 | ------------------------|:---------------:|:---------------:|
 |SMOTE| boolean| Determine if to use SMOTE|
 |SMOTE_ratio| float | Determine the ratio of oversampling. If 1, the minority class will be oversampled to the same size as the majority class|
-|SMOTE_neighbours| integer| Number of neighbours used in SMOTE. This should be much smaller than the number of objects/patients you supply|
+|SMOTE_neighbors| integer| Number of neighbors used in SMOTE. This should be much smaller than the number of objects/patients you supply|
 
 ## FASTR_bugs
 Currently, when using XNAT as a source, FASTR can only retrieve DICOM directories. We made a workaround for this for the images and segmentations, but this only works if all your files have the same name and extension. These are provided in this configuration part.
