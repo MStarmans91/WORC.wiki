@@ -63,12 +63,19 @@ If using the PREDICT toolbox, you can specify some settings for the feature comp
 | vessel_features    | True, False     | |
 | log_features    | True, False     | |
 | phase_features    | True, False     | |
-|image_type | CT, MR, DTI, DTI_post| Modality of images supplied. Determines which normalization is applied.|
-|gabor_frequencies| float(s) | Frequencies of Gabor filters used| 
-|gabor_angles| integer(s) | Angles of Gabor filters in degrees |
-| | | |
-| | | |
-| | | |
+| image_type | CT, MR, DTI, DTI_post| Modality of images supplied. Determines which normalization is applied.|
+| gabor_frequencies| float(s) | Frequencies of Gabor filters used| 
+| gabor_angles| integer(s) | Angles of Gabor filters in degrees |
+| GLCM_angles |floats(s) | Angles used in GLCM computation in radians |
+| GLCM_levels |integer | Number of grayscale levels used in discretization before GLCM computation |
+| GLCM_distances|integer(s) | Distance(s) used in GLCM computation in pixels |
+| LBP_radius| integer(s)|  Radii used for LBP computation|
+| LBP_npoints| integer(s) | Number(s) of points used in LBP computation|
+| phase_minwavelength| integer| Minimal wavelength in pixels used for phase features|
+| phase_nscale| integer | Number of scales used in phase feature computation|
+| log_sigma| integer(s)| Standard deviation(s) in pixels used in log feature computation|
+| vessel_scale_range| two integer| Scale in pixels used for Frangi vessel filter. Give a minimum and a maximum|
+| vessel_scale_step| integer| Step size used to go from minimum to maximum scale on Frangi vessel filter|
 
 ## Featsel (WIP)
 When using the PREDICT toolbox for classification, you can currently use a single feature selection program.
@@ -82,8 +89,8 @@ When using the PREDICT toolbox for classification, you can specify the following
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-| fastr   | True, False     |Use fastr for the optimization gridsearch (recommended on clusters) or joblib (recommended for PCs) |
-|classifier| SVM, SVR, SGD, RF| Use a Support Vector Machine (SVM), SV Regression (SVR), Stochastic Gradient Descent (SGD) or Random Forest (RF) classifier|
+| fastr   | True, False     |Use fastr for the optimization gridsearch (recommended on clusters) or if set to False , joblib (recommended for PCs) |
+|classifier| SVM, SVR, SGD, SGDR, RF, RFR, Lasso, ElasticNet| Select the estimator to use. These are all implemented from sklearn, so see sklearn for more details.|
 |Kernel| poly, rbf, linear| When using a support vector classifier, specify the kernel type.|
 
 ## CrossValidation
@@ -99,7 +106,7 @@ When using the PREDICT toolbox for classification, you have to set the label use
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|mutation_type| string| The labels used from your segmentation file for classification|
+|label_names| string| The labels used from your segmentation file for classification|
 
 This part is really important, as it should match your label file. Suppose your patientclass.txt file you supplied as source for labels looks like this:
 
@@ -111,22 +118,37 @@ This part is really important, as it should match your label file. Suppose your 
 
 You need to supply a list of the labels you want to use as a string to the configparser. For example, suppose you simply want to use "Label1" for classification, then set:
 
-    config['Genetics']['mutation_type'] = '[Label1]'
+    config['Genetics']['label_names'] = '[Label1]'
 
 If you want to first train a classifier on "Label1" and then "Label2", set:
-    config['Genetics']['mutation_type'] = '[Label1, Label2]'
+    config['Genetics']['label_names'] = '[Label1, Label2]'
 
-**Note: this part also contains the url and projectID fields, which are currently WIP and should be left untouched.**
+**Note: this config part also contains the url and projectID fields, which are currently WIP and should be left untouched.**
 
 ## Hyperoptimization
 When using the PREDICT toolbox for classification, you have to supply your hyperparameter optimization procedure here.
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|scoring_method| See <http://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics>| Specify the metric your classifier is optimized on.|
-|test_size| float| Size of test set in the hyperoptimization cross validation.|
-|N_iterations| integer| Number of iterations used in the hyperparameter optimization|
+|scoring_method| See <http://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics>| Specify the optimization metric for your hyperparameter search.|
+|test_size| float| Size of test set in the hyperoptimization cross validation, given as a percentage of the whole dataset.|
+|N_iterations| integer| Number of iterations used in the hyperparameter optimization. This corresponds to the number of samples drawn from the parameter grid.|
 |n_jobspercore| integer| Number of jobs assigned to a single core. Only used if fastr is set to true in the classfication.|
+
+## FeatureScaling
+Determines which method is applied to scale each feature.
+| Field                   | Possible values | Explanation     |
+| ------------------------|:---------------:|:---------------:|
+|scale_feature| boolean | Determine if feature scaling is used|
+|scaling_method| z_score, minmax| Determine the scaling method|
+
+## SampleProcessing
+Before performing the hyperoptimization, you can use SMOTE: Synthetic Minority Over-sampling Technique to oversample your data.
+| Field                   | Possible values | Explanation     |
+| ------------------------|:---------------:|:---------------:|
+|SMOTE| boolean| Determine if to use SMOTE|
+|SMOTE_ratio| float | Determine the ratio of oversampling. If 1, the minority class will be oversampled to the same size as the majority class|
+|SMOTE_neighbours| integer| Number of neighbours used in SMOTE. This should be much smaller than the number of objects/patients you supply|
 
 ## FASTR_bugs
 Currently, when using XNAT as a source, FASTR can only retrieve DICOM directories. We made a workaround for this for the images and segmentations, but this only works if all your files have the same name and extension. These are provided in this configuration part.
