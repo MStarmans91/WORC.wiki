@@ -16,15 +16,26 @@ Below are some details on several of the fields in the configuration. Note that 
 **Note: all fields in the config must either be supplied as strings. A list can be created by using commas for separation, e.g. ``value1, value2''.**
 
 ## General
+These fields contain general settings for running WORC.
 
 | Field             | Possible values | Used by Tool                | Explanation               |
 | ------------------|:---------------:|:--------------------------- |:--------------------------|
-| cross_validation  | True, False     | PREDICT.TrainClassifier     | Use cross valididation    |
-| Segmentix         | True, False     | WORC.build()                | Use Segmentix tool for segmentation preprocessing    |
+| cross_validation  | True (Default), False     | PREDICT.TrainClassifier     | Use cross valididation    |
+| Segmentix         | True, False (default)     | WORC.build()                | Use Segmentix tool for segmentation preprocessing    |
 | PCE  | False     | WIP    | WIP   |
-| FeatureCalculator  | CalcFeatures, CF_pyradiomics     | WORC     | Specifies which feature calculation tool should be used   |
+| FeatureCalculator  | CalcFeatures (Default), CF_pyradiomics     | WORC     | Specifies which feature calculation tool should be used   |
 | RegistrationNode  | Elastix    | WORC    | Specifies which tool will be used for image registration   |
 | TransformationNode  | Transformix   | WORC    | Specifies which tool will be used for applying image transformations   |
+
+## PREDICTGeneral
+These fields contain general settings for when using PREDICT.
+
+| Field             | Possible values | Used by Tool                | Explanation               |
+| ------------------|:---------------:|:--------------------------- |:--------------------------|
+| Joblib_ncores  | integer, default 4     | PREDICT.TrainClassifier     | Use cross valididation    |
+| Joblib_backend         | threading or multiprocessing (default)    | WORC.build()                | Use Segmentix tool for segmentation preprocessing    |
+
+For more info on the Joblib settings, which are used in the Joblib Parallel function, see [here](https://pythonhosted.org/joblib/parallel.html).
 
 ## Segmentix
 These fields are only important if you specified using the segmentix tool in the general configuration.
@@ -41,53 +52,56 @@ The preprocessing node acts before the feature extraction on the image. Currentl
 
 | Field             | Possible values | Explanation               |
 | ------------------|:---------------:|:--------------------------- |
-| ROI | True, False    | If a mask is supplied and this is set to True, normalize image based on supplied ROI. Otherwise, the full image is used for normalization using the SimpleITK Normalize function. |
-| Method | z_score, minmed | Method used for normalization if ROI is supplied. Currently, z-scoring or using the minimum and median of the ROI can be used. |
+| ROI | True, False (Default)    | If a mask is supplied and this is set to True, normalize image based on supplied ROI. Otherwise, the full image is used for normalization using the SimpleITK Normalize function. |
+| Method | z_score (Default), minmed | Method used for normalization if ROI is supplied. Currently, z-scoring or using the minimum and median of the ROI can be used. |
 
 ## Imagefeatures
 If using the PREDICT toolbox, you can specify some settings for the feature computation here. Also, you can select if the certain features are computed or not.
 
 | Field                   | Possible values | Explanation               |
 | ------------------------|:---------------:|:---------------:|
-| orientation_features    | True, False     | Determine whether orientation features are computed or not. |
-| texture_features        | all, None, Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    | Determine whether all, none or only a select group of the texture features are computed. |
-| coliage_features    | True, False     | Determine whether coliage features are computed or not. |
-| vessel_features    | True, False     | Determine whether vessel features are computed or not. |
-| log_features    | True, False     | Determine whether LoG features are computed or not. |
-| phase_features    | True, False     | Determine whether local phase features are computed or not. |
-| image_type | CT, MR, DTI, DTI_post| Modality of images supplied. Determines how the image is loaded.|
-| gabor_frequencies| float(s) | Frequencies of Gabor filters used: can be a single float or a list.| 
-| gabor_angles| integer(s) | Angles of Gabor filters in degrees: can be a single integer or a list. |
-| GLCM_angles |floats(s) | Angles used in GLCM computation in radians: can be a single float or a list. |
-| GLCM_levels |integer | Number of grayscale levels used in discretization before GLCM computation. |
-| GLCM_distances|integer(s) | Distance(s) used in GLCM computation in pixels: can be a single integer or a list. |
-| LBP_radius| integer(s)|  Radii used for LBP computation: can be a single integer or a list.|
-| LBP_npoints| integer(s) | Number(s) of points used in LBP computation: can be a single integer or a list.|
-| phase_minwavelength| integer| Minimal wavelength in pixels used for phase features. |
-| phase_nscale| integer | Number of scales used in phase feature computation. |
-| log_sigma| integer(s)| Standard deviation(s) in pixels used in log feature computation: can be a single integer or a list.|
-| vessel_scale_range| two integers | Scale in pixels used for Frangi vessel filter. Given as a minimum and a maximum. |
-| vessel_scale_step| integer| Step size used to go from minimum to maximum scale on Frangi vessel filter. |
-| vessel_radius| integer| Radius to determine boundary of between inner part and edge in Frangi vessel filter. |
+| orientation_features    | True (Default), False     | Determine whether orientation features are computed or not. |
+| texture_features        | all (Default), None, Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    | Determine whether all, none or only a select group of the texture features are computed. |
+| coliage_features    | True, False (Default)     | Determine whether coliage features are computed or not. |
+| vessel_features    | True, False (Default)     | Determine whether vessel features are computed or not. |
+| log_features    | True, False (Default)     | Determine whether LoG features are computed or not. |
+| phase_features    | True, False (Default)     | Determine whether local phase features are computed or not. |
+| image_type | CT (Default), MR, DTI, DTI_post| Modality of images supplied. Determines how the image is loaded.|
+| gabor_frequencies| float(s), default '0.05, 0.2, 0.5' | Frequencies of Gabor filters used: can be a single float or a list.| 
+| gabor_angles| integer(s), default '0, 45, 90, 135' | Angles of Gabor filters in degrees: can be a single integer or a list. |
+| GLCM_angles |floats(s), default '0, 0.79, 1.57, 2.36' | Angles used in GLCM computation in radians: can be a single float or a list. |
+| GLCM_levels |integer, default 16 | Number of grayscale levels used in discretization before GLCM computation. |
+| GLCM_distances|integer(s), default '1, 3' | Distance(s) used in GLCM computation in pixels: can be a single integer or a list. |
+| LBP_radii| integer(s), default '3, 8, 15' |  Radii used for LBP computation: can be a single integer or a list.|
+| LBP_npoints| integer(s), default '12, 24, 36'  | Number(s) of points used in LBP computation: can be a single integer or a list.|
+| phase_minwavelength| integer, default '3' | Minimal wavelength in pixels used for phase features. |
+| phase_nscale| integer, default '5' | Number of scales used in phase feature computation. |
+| log_sigma| integer(s), default '1, 5, 10'| Standard deviation(s) in pixels used in log feature computation: can be a single integer or a list.|
+| vessel_scale_range, default '1, 10' | two integers | Scale in pixels used for Frangi vessel filter. Given as a minimum and a maximum. |
+| vessel_scale_step| integer, default '2' | Step size used to go from minimum to maximum scale on Frangi vessel filter. |
+| vessel_radius| integer, default '5' | Radius to determine boundary of between inner part and edge in Frangi vessel filter. |
 
 ## Featsel
-When using the PREDICT toolbox for classification, these settings can be used for feature selection methods. Note that these settings are actually used in the hyperparameter optimization. Hence you can provide multiple values per field, of which random samples will be drawn of which finally the best setting in combination with the other hyperparameters is selected.
+When using the PREDICT toolbox for classification, these settings can be used for feature selection methods. Note that these settings are actually used in the hyperparameter optimization. Hence you can provide multiple values per field, of which random samples will be drawn of which finally the best setting in combination with the other hyperparameters is selected. Again, these should be formatted as string containing the actual values, e.g. 'value1, value2'.
 
 | Field                   | Possible values | Explanation               |
 | ------------------------|:---------------:|:---------------:|
-| Variance    | True, False     | Exclude features which have a variance < 0.01|
-| SelectFromModel    | True, False     | Select features by first training a LASSO model. The alpha for the LASSO model is randomly generated.|
-|  UsePCA  | True, False     | Use Principle Component Analysis (PCA) to select features. |
-| PCAType    | 95variance, integer(s)    | Method to select number of components using PCA: Either the number of components that explains 95% of the variance, or use a fixed number of components. |
+| Variance    | True (Default), False     | Exclude features which have a variance < 0.01|
+| SelectFromModel    | True, False (Default)     | Select features by first training a LASSO model. The alpha for the LASSO model is randomly generated.|
+|  UsePCA  | True, False (Default)     | Use Principle Component Analysis (PCA) to select features. |
+| PCAType    | 95variance (Default), integer(s)   | Method to select number of components using PCA: Either the number of components that explains 95% of the variance, or use a fixed number of components. |
+|  StatisticalTestUse  | True, False (Default)     | Use statistical test to select features. |
+|  StatisticalTestMetric  | ttest, Welch, Wilcoxon, MannWhitneyU, default all     | Define the type of statistical test to be used. |
+|  StatisticalTestThreshold  | two floats, default '0.02, 0.2'     | Specify a threshold for the p-value threshold used in the statistical test to select features. The first element defines the lower boundary, the other the upper boundary. Random sampling will occur between the boundaries. |
 
 ## Imputation (WIP)
 When using the PREDICT toolbox for classification, these settings are used for feature imputation.Note that these settings are actually used in the hyperparameter optimization. Hence you can provide multiple values per field, of which random samples will be drawn of which finally the best setting in combination with the other hyperparameters is selected.
 
 | Field                   | Possible values | Explanation               |
 | ------------------------|:---------------:|:---------------:|
-| use | True, False | Whether to use imputation or not. If not, all NaN features will be set to zero. |
-| strategy| mean, median, most_frequent, knn | Method used for feature imputation. |
-| n_neighbors | integer(s) | When using k-Nearest Neighbors (kNN) for feature imputation, determines the number of neighbors used for imputation. Can be a single integer or a list. |
+| use | True, False (Default) | Whether to use imputation or not. If not, all NaN features will be set to zero. |
+| strategy| mean (Default), median, most_frequent, knn | Method used for feature imputation. |
+| n_neighbors | integer(s), default '5' | When using k-Nearest Neighbors (kNN) for feature imputation, determines the number of neighbors used for imputation. Can be a single integer or a list. |
 
 
 ## SelectFeatGroup
@@ -95,33 +109,33 @@ If the PREDICT feature computation and classification tools are used, then you c
 
 | Field                   | Possible values | 
 | ------------------------|:---------------:|
-| shape_features          | True, False     |
-| histogram_features      | True, False     |
-| orientation_features    | True, False     |
-| texture_features        | True, False, Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    |
-| patient_features    | True, False     |
-| semantic_features    | True, False     |
-| coliage_features    | True, False     |
-| phase_features    | True, False     |
-| log_features    | True, False     |
-| vessel_features    | True, False     |
+| shape_features          | True, False, default both     |
+| histogram_features      | True, False , default both    |
+| orientation_features    | True, False , default both    |
+| texture_features        | True, False (Default), Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    |
+| patient_features    | True, False (Default)     |
+| semantic_features    | True, False (Default)     |
+| coliage_features    | True, False (Default)     |
+| phase_features    | True, False (Default)     |
+| log_features    | True, False (Default)     |
+| vessel_features    | True, False (Default)     |
 
 ## Classification
 When using the PREDICT toolbox for classification, you can specify the following settings.
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-| fastr   | True, False     | Use fastr for the optimization gridsearch (recommended on clusters) or if set to False , joblib (recommended for PCs, default). |
-|classifier| SVM, SVR, SGD, SGDR, RF, RFR, Lasso, ElasticNet, LR| Select the estimator to use. These are all implemented from sklearn, so see sklearn for more details.|
-|Kernel| poly, rbf, linear| When using a support vector classifier, specify the kernel type. |
+| fastr   | True, False (Default)     | Use fastr for the optimization gridsearch (recommended on clusters) or if set to False , joblib (recommended for PCs, default). |
+|classifier| SVM (Default), SVR, SGD, SGDR, RF, RFR, Lasso, ElasticNet, LR| Select the estimator to use. These are all implemented from sklearn, so see sklearn for more details.|
+|Kernel| polynomial (Default) , rbf, linear| When using a support vector classifier, specify the kernel type. Currently you can only select one kernel type at a type, hence do not provide a list! |
 
 ## CrossValidation
 When using the PREDICT toolbox for classification and you specified using cross validation, specify the following settings.
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|N_iterations| integer| Number of times the data is split in training and test.|
-|test_size| float between 0 - 1| The percentage of data to be used for testing.|
+|N_iterations| integer, default '50' | Number of times the data is split in training and test.|
+|test_size| float between 0 - 1, default '0.2' | The percentage of data to be used for testing.|
 
 ## Genetics
 When using the PREDICT toolbox for classification, you have to set the label used for classification. 
@@ -152,33 +166,33 @@ When using the PREDICT toolbox for classification, you have to supply your hyper
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|scoring_method| See <http://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics>| Specify the optimization metric for your hyperparameter search.|
-|test_size| float| Size of test set in the hyperoptimization cross validation, given as a percentage of the whole dataset.|
-|N_iterations| integer| Number of iterations used in the hyperparameter optimization. This corresponds to the number of samples drawn from the parameter grid.|
-|n_jobspercore| integer| Number of jobs assigned to a single core. Only used if fastr is set to true in the classfication.|
+|scoring_method| See <http://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics>, default 'f1_weighted' | Specify the optimization metric for your hyperparameter search.|
+|test_size| float, default '0.15' | Size of test set in the hyperoptimization cross validation, given as a percentage of the whole dataset.|
+|N_iterations| integer, default '10000' | Number of iterations used in the hyperparameter optimization. This corresponds to the number of samples drawn from the parameter grid.|
+|n_jobspercore| integer, default '2000' | Number of jobs assigned to a single core. Only used if fastr is set to true in the classfication.|
 
 ## FeatureScaling
 Determines which method is applied to scale each feature.
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|scale_feature| boolean | Determine if feature scaling is used. |
-|scaling_method| z_score, minmax| Determine the scaling method. |
+|scale_feature| boolean, default 'True' | Determine if feature scaling is used. |
+|scaling_method| z_score (Default) , minmax| Determine the scaling method. |
 
 ## SampleProcessing
 Before performing the hyperoptimization, you can use SMOTE: Synthetic Minority Over-sampling Technique to oversample your data.
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|SMOTE| boolean| Determine if to use SMOTE|
-|SMOTE_ratio| float | Determine the ratio of oversampling. If 1, the minority class will be oversampled to the same size as the majority class|
-|SMOTE_neighbors| integer| Number of neighbors used in SMOTE. This should be much smaller than the number of objects/patients you supply|
+|SMOTE| boolean, default 'True' | Determine if to use SMOTE|
+|SMOTE_ratio| float, default '1.0' | Determine the ratio of oversampling. If 1, the minority class will be oversampled to the same size as the majority class|
+|SMOTE_neighbors| integer, default '10' | Number of neighbors used in SMOTE. This should be much smaller than the number of objects/patients you supply|
 
 ## FASTR_bugs
 Currently, when using XNAT as a source, FASTR can only retrieve DICOM directories. We made a workaround for this for the images and segmentations, but this only works if all your files have the same name and extension. These are provided in this configuration part.
 
 | Field                   | Possible values | 
 | ------------------------|:---------------:|
-|images | FILENAME.EXT| 
-|segmentations | FILENAME.EXT| 
+|images | FILENAME.EXT, default 'image.nii.gz' | 
+|segmentations | FILENAME.EXT, default 'mask.nii.gz' | 
 
