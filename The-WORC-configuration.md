@@ -127,6 +127,7 @@ When using the PREDICT toolbox for classification, you can specify the following
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
 | fastr   | True, False (Default)     | Use fastr for the optimization gridsearch (recommended on clusters) or if set to False , joblib (recommended for PCs, default). |
+| fastr_plugin   |  Name of [fastr execution plugin](http://fastr.readthedocs.io/en/stable/fastr.reference.html#executionplugin-reference)   | Name of execution plugin to be used. Default use the same as the self.fastr_plugin for the WORC object. |
 |classifier| SVM (Default), SVR, SGD, SGDR, RF, RFR, Lasso, ElasticNet, LR| Select the estimator to use. These are all implemented from sklearn, so see sklearn for more details.|
 |Kernel| polynomial (Default) , rbf, linear| When using a support vector classifier, specify the kernel type. Currently you can only select one kernel type at a type, hence do not provide a list! |
 
