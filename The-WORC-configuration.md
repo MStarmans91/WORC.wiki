@@ -20,7 +20,7 @@ These fields contain general settings for running WORC.
 
 | Field             | Possible values | Used by Tool                | Explanation               |
 | ------------------|:---------------:|:--------------------------- |:--------------------------|
-| cross_validation  | True (Default), False     | PREDICT.TrainClassifier     | Use cross valididation    |
+| cross_validation  | True (Default), False     | PREDICT.TrainClassifier     | Use cross validation    |
 | Segmentix         | True, False (default)     | WORC.build()                | Use Segmentix tool for segmentation preprocessing    |
 | PCE  | False     | WIP    | WIP   |
 | FeatureCalculator  | CalcFeatures (Default), CF_pyradiomics     | WORC     | Specifies which feature calculation tool should be used   |
@@ -30,10 +30,11 @@ These fields contain general settings for running WORC.
 ## PREDICTGeneral
 These fields contain general settings for when using PREDICT.
 
-| Field             | Possible values | Used by Tool                | Explanation               |
-| ------------------|:---------------:|:--------------------------- |:--------------------------|
-| Joblib_ncores  | integer, default 4     | PREDICT.TrainClassifier     | Use cross valididation    |
-| Joblib_backend         | threading or multiprocessing (default)    | WORC.build()                | Use Segmentix tool for segmentation preprocessing    |
+| Field             | Possible values | Explanation               |
+| ------------------|:---------------:|:--------------------------|
+| Joblib_ncores  | integer, default 4     |  Number of cores to be used by joblib for multicore processing.    |
+| Joblib_backend         | threading or multiprocessing (default)    |  Type of backend to be used by joblib for multicore processing.    |
+| tempsave  | boolean, default 'False'     |  Determines whether after every cross validation iteration the result will be saved, in addition to the result after all iterations.  Especially useful for debugging.  |
 
 For more info on the Joblib settings, which are used in the Joblib Parallel function, see [here](https://pythonhosted.org/joblib/parallel.html). When you run WORC on a cluster with nodes supporting only a single core to be used per node, e.g. the BIGR cluster, use only 1 core and threading as a backend.
 
