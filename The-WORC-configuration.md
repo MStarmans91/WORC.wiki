@@ -35,7 +35,7 @@ These fields contain general settings for when using PREDICT.
 | Joblib_ncores  | integer, default 4     | PREDICT.TrainClassifier     | Use cross valididation    |
 | Joblib_backend         | threading or multiprocessing (default)    | WORC.build()                | Use Segmentix tool for segmentation preprocessing    |
 
-For more info on the Joblib settings, which are used in the Joblib Parallel function, see [here](https://pythonhosted.org/joblib/parallel.html).
+For more info on the Joblib settings, which are used in the Joblib Parallel function, see [here](https://pythonhosted.org/joblib/parallel.html). When you run WORC on a cluster with nodes supporting only a single core to be used per node, e.g. the BIGR cluster, use only 1 core and threading as a backend.
 
 ## Segmentix
 These fields are only important if you specified using the segmentix tool in the general configuration.
