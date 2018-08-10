@@ -154,12 +154,12 @@ This part is really important, as it should match your label file. Suppose your 
 | patient2  | 2        | 1       |
 | patient3  | 1        | 5       |
 
-You need to supply a list of the labels you want to use as a string to the configparser. For example, suppose you simply want to use "Label1" for classification, then set:
+You can supply a single label or multiple labels split by commas, for each of which an estimator will be fit. For example, suppose you simply want to use "Label1" for classification, then set:
 
-    config['Genetics']['label_names'] = '[Label1]'
+    config['Genetics']['label_names'] = 'Label1'
 
 If you want to first train a classifier on "Label1" and then "Label2", set:
-    config['Genetics']['label_names'] = '[Label1, Label2]'
+    config['Genetics']['label_names'] = 'Label1, Label2'
 
 **Note: this config part also contains the url and projectID fields, which are currently WIP and should be left untouched.**
 
