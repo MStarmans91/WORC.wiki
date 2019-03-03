@@ -24,6 +24,7 @@ These fields contain general settings for running WORC.
 | Segmentix         | True, False (default)     | WORC.build()                | Use Segmentix tool for segmentation preprocessing    |
 | PCE  | False     | WIP    | WIP   |
 | FeatureCalculator  | CalcFeatures (Default), CF_pyradiomics     | WORC     | Specifies which feature calculation tool should be used   |
+| Preprocessing  | PreProcess    | WORC    | Specifies which tool will be used for image preprocessing   |
 | RegistrationNode  | Elastix    | WORC    | Specifies which tool will be used for image registration   |
 | TransformationNode  | Transformix   | WORC    | Specifies which tool will be used for applying image transformations   |
 
@@ -47,13 +48,14 @@ These fields are only important if you specified using the segmentix tool in the
 | segtype         | None, Ring     | If Ring, then a ring around the segmentation will be used as contour.|
 | segradius  | Integer     | Define the radius of the ring used if segtype is Ring  |
 | N_blobs  | Integer     | How many of the largest blobs are extracted from the segmentation. If None, no blob extraction is used|
+| fillholes  | Boolean, default False     | Determines whether hole filling will be used.|
 
 ## Preprocessing
 The preprocessing node acts before the feature extraction on the image. Currently, only normalization is included: hence the dictionary name is _Normalize_. Additionally, scans with image type CT (see later in the tutorial) provided as DICOM are scaled to Hounsfield Units.
 
 | Field             | Possible values | Explanation               |
 | ------------------|:---------------:|:--------------------------- |
-| ROI | True, False (Default)    | If a mask is supplied and this is set to True, normalize image based on supplied ROI. Otherwise, the full image is used for normalization using the SimpleITK Normalize function. |
+| ROI | True, False, Full (Default)    | If a mask is supplied and this is set to True, normalize image based on supplied ROI. Otherwise, the full image is used for normalization using the SimpleITK Normalize function. Lastly, setting this to False will result in no normalization being applied. |
 | Method | z_score (Default), minmed | Method used for normalization if ROI is supplied. Currently, z-scoring or using the minimum and median of the ROI can be used. |
 
 ## Imagefeatures
@@ -61,12 +63,12 @@ If using the PREDICT toolbox, you can specify some settings for the feature comp
 
 | Field                   | Possible values | Explanation               |
 | ------------------------|:---------------:|:---------------:|
-| orientation_features    | True (Default), False     | Determine whether orientation features are computed or not. |
-| texture_features        | all (Default), None, Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    | Determine whether all, none or only a select group of the texture features are computed. |
-| coliage_features    | True, False (Default)     | Determine whether coliage features are computed or not. |
-| vessel_features    | True, False (Default)     | Determine whether vessel features are computed or not. |
-| log_features    | True, False (Default)     | Determine whether LoG features are computed or not. |
-| phase_features    | True, False (Default)     | Determine whether local phase features are computed or not. |
+| orientation    | True (Default), False     | Determine whether orientation features are computed or not. |
+| texture        | all (Default), None, Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    | Determine whether all, none or only a select group of the texture features are computed. |
+| coliage    | True, False (Default)     | Determine whether coliage features are computed or not. |
+| vessel    | True, False (Default)     | Determine whether vessel features are computed or not. |
+| log    | True, False (Default)     | Determine whether LoG features are computed or not. |
+| phase    | True, False (Default)     | Determine whether local phase features are computed or not. |
 | image_type | CT (Default), MR, DTI, DTI_post| Modality of images supplied. Determines how the image is loaded.|
 | gabor_frequencies| float(s), default '0.05, 0.2, 0.5' | Frequencies of Gabor filters used: can be a single float or a list.| 
 | gabor_angles| integer(s), default '0, 45, 90, 135' | Angles of Gabor filters in degrees: can be a single integer or a list. |
@@ -94,15 +96,11 @@ When using the PREDICT toolbox for classification, these settings can be used fo
 |  StatisticalTestUse  | True, False (Default)     | Use statistical test to select features. |
 |  StatisticalTestMetric  | ttest, Welch, Wilcoxon, MannWhitneyU, default all     | Define the type of statistical test to be used. |
 |  StatisticalTestThreshold  | two floats, default '0.02, 0.2'     | Specify a threshold for the p-value threshold used in the statistical test to select features. The first element defines the lower boundary, the other the upper boundary. Random sampling will occur between the boundaries. |
-
-## Imputation (WIP)
-When using the PREDICT toolbox for classification, these settings are used for feature imputation.Note that these settings are actually used in the hyperparameter optimization. Hence you can provide multiple values per field, of which random samples will be drawn of which finally the best setting in combination with the other hyperparameters is selected.
-
-| Field                   | Possible values | Explanation               |
-| ------------------------|:---------------:|:---------------:|
-| use | True, False (Default) | Whether to use imputation or not. If not, all NaN features will be set to zero. |
-| strategy| mean (Default), median, most_frequent, knn | Method used for feature imputation. |
-| n_neighbors | integer(s), default '5' | When using k-Nearest Neighbors (kNN) for feature imputation, determines the number of neighbors used for imputation. Can be a single integer or a list. |
+| ReliefUse | Boolean(s), default False | Use Relief to select features.|
+| ReliefNN | Integer(s), default 2, 4 | Min and max of number of nearest neighbors search range in Relief.|
+| ReliefSampleSize| Integer(s), default 1, 1| Min and max of sample size search range in Relief.|
+| ReliefDistanceP| Integer(s), default 1, 3| Min and max of positive distance search range in Relief.|
+| ReliefNumFeatures| Integer(s), default 25, 200 | Min and max of number of features that is selected search range in Relief.|
 
 
 ## SelectFeatGroup
@@ -113,13 +111,34 @@ If the PREDICT feature computation and classification tools are used, then you c
 | shape_features          | True, False, default both     |
 | histogram_features      | True, False , default both    |
 | orientation_features    | True, False , default both    |
-| texture_features        | True, False (Default), Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    |
+| texture_Gabor_features | True, False, default both     |
+| texture_GLCM_features | True, False, default both     |
+| texture_GLCMMS_features | True, False, default both     |
+| texture_GLRLM_features | True, False, default both     |
+| texture_GLSZM_features | True, False, default both     |
+| texture_NGTDM_features | True, False, default both     |
+| texture_LBP_features | True, False, default both     |
 | patient_features    | True, False (Default)     |
 | semantic_features    | True, False (Default)     |
 | coliage_features    | True, False (Default)     |
-| phase_features    | True, False (Default)     |
 | log_features    | True, False (Default)     |
 | vessel_features    | True, False (Default)     |
+| phase_features    | True, False (Default)     |
+
+Previously, there was a single parameter for the texture features, selecting all, none or a single group. This is still supported, but not recommended, and looks as follows:
+
+| Field                   | Possible values | 
+| ------------------------|:---------------:|
+| texture_features        | True, False (Default), Gabor, LBP, GLCM, GLRLM, GLSZM, NGTDM    
+
+## Imputation (WIP)
+When using the PREDICT toolbox for classification, these settings are used for feature imputation.Note that these settings are actually used in the hyperparameter optimization. Hence you can provide multiple values per field, of which random samples will be drawn of which finally the best setting in combination with the other hyperparameters is selected.
+
+| Field                   | Possible values | Explanation               |
+| ------------------------|:---------------:|:---------------:|
+| use | True, False (Default) | Whether to use imputation or not. If not, all NaN features will be set to zero. |
+| strategy| mean (Default), median, most_frequent, knn | Method used for feature imputation. |
+| n_neighbors | integer(s), default '5' | When using k-Nearest Neighbors (kNN) for feature imputation, determines the number of neighbors used for imputation. Can be a single integer or a list. |
 
 ## Classification
 When using the PREDICT toolbox for classification, you can specify the following settings.
@@ -145,6 +164,7 @@ When using the PREDICT toolbox for classification, you have to set the label use
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
 |label_names| string| The labels used from your segmentation file for classification|
+| modus| singlelabel (default) or multilabel | Determine whether multilabel or singlelabel classification will be performed. |
 
 This part is really important, as it should match your label file. Suppose your patientclass.txt file you supplied as source for labels looks like this:
 
@@ -178,7 +198,7 @@ Determines which method is applied to scale each feature.
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|scale_feature| boolean, default 'True' | Determine if feature scaling is used. |
+|scale_features| boolean, default 'True' | Determine if feature scaling is used. |
 |scaling_method| z_score (Default) , minmax| Determine the scaling method. |
 
 ## SampleProcessing
@@ -189,6 +209,15 @@ Before performing the hyperoptimization, you can use SMOTE: Synthetic Minority O
 |SMOTE| boolean, default 'True' | Determine if to use SMOTE|
 |SMOTE_ratio| float, default '1.0' | Determine the ratio of oversampling. If 1, the minority class will be oversampled to the same size as the majority class|
 |SMOTE_neighbors| integer, default '10' | Number of neighbors used in SMOTE. This should be much smaller than the number of objects/patients you supply|
+| Oversampling | Boolean, default False | Determine whether full random oversampling will be used or not. |
+
+## Ensemble
+WORC supports ensembling of workflows. This is not a default approach in radiomics, hence the default is to not use it and select only the best performing workflow.
+
+| Field                   | Possible values | 
+| ------------------------|:---------------:|
+| Use | False or an integer | Either not use ensembling or determine the size of the ensemble. |
+
 
 ## FASTR_bugs
 Currently, when using XNAT as a source, FASTR can only retrieve DICOM directories. We made a workaround for this for the images and segmentations, but this only works if all your files have the same name and extension. These are provided in this configuration part.
