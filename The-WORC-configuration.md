@@ -13,6 +13,8 @@ When executing the WORC.set() command, the config objects are saved as .ini file
 
 Below are some details on several of the fields in the configuration. Note that for many of the fields, we currently only provide one default value. However, when adding your own tools, these fields can be adjusted to your specific settings.
 
+WORC performs Combined Algorithm Selection and Hyperparameter (CASH) optimization. The configuration determines how the optimization is performed and which hyperparameters and models will be included. Repeating specific models/parameters in the config will make them more likely to be used. E.g. config['Classifiers'] = 'SVM, SVM, LR' means that the SVM is 2x more likely to be tested in the model selection than LR.
+
 **Note: all fields in the config must either be supplied as strings. A list can be created by using commas for separation, e.g. ``value1, value2''.**
 
 ## General
@@ -75,12 +77,12 @@ If using the PREDICT toolbox, you can specify some settings for the feature comp
 | GLCM_angles |floats(s), default '0, 0.79, 1.57, 2.36' | Angles used in GLCM computation in radians: can be a single float or a list. |
 | GLCM_levels |integer, default 16 | Number of grayscale levels used in discretization before GLCM computation. |
 | GLCM_distances|integer(s), default '1, 3' | Distance(s) used in GLCM computation in pixels: can be a single integer or a list. |
-| LBP_radii| integer(s), default '3, 8, 15' |  Radii used for LBP computation: can be a single integer or a list.|
+| LBP_radius| integer(s), default '3, 8, 15' |  Radii used for LBP computation: can be a single integer or a list.|
 | LBP_npoints| integer(s), default '12, 24, 36'  | Number(s) of points used in LBP computation: can be a single integer or a list.|
 | phase_minwavelength| integer, default '3' | Minimal wavelength in pixels used for phase features. |
 | phase_nscale| integer, default '5' | Number of scales used in phase feature computation. |
 | log_sigma| integer(s), default '1, 5, 10'| Standard deviation(s) in pixels used in log feature computation: can be a single integer or a list.|
-| vessel_scale_range, default '1, 10' | two integers | Scale in pixels used for Frangi vessel filter. Given as a minimum and a maximum. |
+| vessel_scale_range| two integers, default '1, 10' | Scale in pixels used for Frangi vessel filter. Given as a minimum and a maximum. |
 | vessel_scale_step| integer, default '2' | Step size used to go from minimum to maximum scale on Frangi vessel filter. |
 | vessel_radius| integer, default '5' | Radius to determine boundary of between inner part and edge in Frangi vessel filter. |
 
@@ -90,6 +92,7 @@ When using the PREDICT toolbox for classification, these settings can be used fo
 | Field                   | Possible values | Explanation               |
 | ------------------------|:---------------:|:---------------:|
 | Variance    | True (Default), False     | Exclude features which have a variance < 0.01|
+|GroupwiseSearch| True (Default), False | Randomly select which feature groups to use. Parameters determined by the SelectFeatGroup config part, see below|
 | SelectFromModel    | True, False (Default)     | Select features by first training a LASSO model. The alpha for the LASSO model is randomly generated.|
 |  UsePCA  | True, False (Default)     | Use Principle Component Analysis (PCA) to select features. |
 | PCAType    | 95variance (Default), integer(s)   | Method to select number of components using PCA: Either the number of components that explains 95% of the variance, or use a fixed number of components. |
@@ -141,14 +144,35 @@ When using the PREDICT toolbox for classification, these settings are used for f
 | n_neighbors | integer(s), default '5' | When using k-Nearest Neighbors (kNN) for feature imputation, determines the number of neighbors used for imputation. Can be a single integer or a list. |
 
 ## Classification
-When using the PREDICT toolbox for classification, you can specify the following settings.
+When using the PREDICT toolbox for classification, you can specify the following settings. Almost all of these are used in CASH. Most of the classifiers are implemented using sklearn; hence descriptions of the hyperparameters can also be found there.
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
 | fastr   | True, False (Default)     | Use fastr for the optimization gridsearch (recommended on clusters) or if set to False , joblib (recommended for PCs, default). |
 | fastr_plugin   |  Name of [fastr execution plugin](http://fastr.readthedocs.io/en/stable/fastr.reference.html#executionplugin-reference)   | Name of execution plugin to be used. Default use the same as the self.fastr_plugin for the WORC object. |
-|classifier| SVM (Default), SVR, SGD, SGDR, RF, RFR, Lasso, ElasticNet, LR| Select the estimator to use. These are all implemented from sklearn, so see sklearn for more details.|
-|Kernel| polynomial (Default) , rbf, linear| When using a support vector classifier, specify the kernel type. Currently you can only select one kernel type at a type, hence do not provide a list! |
+|classifiers| SVM (Default), SVR, SGD, SGDR, RF, LDA, QDA, ComplementND, GaussianNB, LR, RFR, Lasso, ElasticNet| Select the estimator(s) to use. Most are all implemented from sklearn, so see sklearn for more details. Included in CASH. |
+|max_iter| integer, default '100.000' | Number of iterations to use in training an estimator. Only for specific estimators, see sklearn. |
+|SVMKernel| polynomial (Default) , rbf, linear| When using a SVM, specify the kernel type. Included in CASH.|
+|SVMC| two integers, default '0, 6' | Range of the SVM slack parameter. We sample on a uniform log scale: the parameters specify the range of the exponent (a, a + b). Included in CASH.|
+|SVMdegree| two integers, default '1, 6' | Range of the SVM polynomial degree when using a polynomial kernel. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|SVMcoef0| two integers, default '0, 1' | Range of SVM homogeneity parameter. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|SVMgamma| two integers, default '-5, 5' | Range of the SVM gamma parameter. We sample on a uniform log scale: the parameters specify the range of the exponent (a, a + b). Included in CASH.|
+|RFn_estimators| two integers, default '10, 190' | Range of number of trees in a RF. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|RFmin_samples_split| two integers, default '2, 3' | Range of minimum number of samples required to split a branch in a RF. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|RFmax_depth| two integers, default '5, 5' | Range of maximum depth of a RF. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|LRpenalty| l2, l1 | Penalty term used in LR. Included in CASH.|
+|LRC| two floats, default '0.01, 0.99' | Range of regularization strength in LR. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|LDA_solver| svd, lsqr, eigen | Solver used in LDA. Included in CASH.|
+|LDA_shrinkage| two integers, default '-5, 5' | Range of the LDA shrinkage parameter. We sample on a uniform log scale: the parameters specify the range of the exponent (a, a + b). Included in CASH.|
+|QDA_reg_param| two integers, default '-5, 5' | Range of the QDA regularization parameter. We sample on a uniform log scale: the parameters specify the range of the exponent (a, a + b). Included in CASH.|
+|ElasticNet_alpha| two integers, default '-5, 5' | Range of the ElasticNet penalty parameter. We sample on a uniform log scale: the parameters specify the range of the exponent (a, a + b). Included in CASH.|
+|ElasticNet_l1_ratio| two floats, default '0.00, 1.00' | Range of l1 ratio in LR. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|SGD_alpha| two integers, default '-5, 5' | Range of the SGD penalty parameter. We sample on a uniform log scale: the parameters specify the range of the exponent (a, a + b). Included in CASH.|
+|SGD_l1_ratio| two floats, default '0.00, 1.00' | Range of l1 ratio in SGD. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|SGD_loss| hinge, squared_hinge, modified_huber | Loss function of SGD. Included in CASH.|
+|SGD_penalty| none, l2, l1 | Penalty term in SGD. Included in CASH.|
+|CNB_alpha| two integers, default '0, 1' | Regularization strenght in ComplementNB. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|. Included in CASH.|
+
 
 ## CrossValidation
 When using the PREDICT toolbox for classification and you specified using cross validation, specify the following settings.
@@ -188,7 +212,7 @@ When using the PREDICT toolbox for classification, you have to supply your hyper
 
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
-|scoring_method| See <http://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics>, default 'f1_weighted' | Specify the optimization metric for your hyperparameter search.|
+|scoring_method| See <http://scikit-learn.org/stable/modules/model_evaluation.html>, default 'f1_weighted' | Specify the optimization metric for your hyperparameter search.|
 |test_size| float, default '0.15' | Size of test set in the hyperoptimization cross validation, given as a percentage of the whole dataset.|
 |N_iterations| integer, default '10000' | Number of iterations used in the hyperparameter optimization. This corresponds to the number of samples drawn from the parameter grid.|
 |n_jobspercore| integer, default '2000' | Number of jobs assigned to a single core. Only used if fastr is set to true in the classfication.|
@@ -207,8 +231,8 @@ Before performing the hyperoptimization, you can use SMOTE: Synthetic Minority O
 | Field                   | Possible values | Explanation     |
 | ------------------------|:---------------:|:---------------:|
 |SMOTE| boolean, default 'True' | Determine if to use SMOTE|
-|SMOTE_ratio| float, default '1.0' | Determine the ratio of oversampling. If 1, the minority class will be oversampled to the same size as the majority class|
-|SMOTE_neighbors| integer, default '10' | Number of neighbors used in SMOTE. This should be much smaller than the number of objects/patients you supply|
+|SMOTE_ratio| two integers, default '1, 0' | Determine the ratio of oversampling. If 1, the minority class will be oversampled to the same size as the majority class. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
+|SMOTE_neighbors| two integers, default '5, 15' | Number of neighbors used in SMOTE. This should be much smaller than the number of objects/patients you supply. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
 | Oversampling | Boolean, default False | Determine whether full random oversampling will be used or not. |
 
 ## Ensemble
