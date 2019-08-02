@@ -152,7 +152,7 @@ When using the PREDICT toolbox for classification, you can specify the following
 | fastr_plugin   |  Name of [fastr execution plugin](http://fastr.readthedocs.io/en/stable/fastr.reference.html#executionplugin-reference)   | Name of execution plugin to be used. Default use the same as the self.fastr_plugin for the WORC object. |
 |classifiers| SVM (Default), SVR, SGD, SGDR, RF, LDA, QDA, ComplementND, GaussianNB, LR, RFR, Lasso, ElasticNet| Select the estimator(s) to use. Most are all implemented from sklearn, so see sklearn for more details. Included in CASH. |
 |max_iter| integer, default '100.000' | Number of iterations to use in training an estimator. Only for specific estimators, see sklearn. |
-|SVMKernel| polynomial (Default) , rbf, linear| When using a SVM, specify the kernel type. Included in CASH.|
+|SVMKernel| poly (Default) , rbf, linear| When using a SVM, specify the kernel type. Included in CASH.|
 |SVMC| two integers, default '0, 6' | Range of the SVM slack parameter. We sample on a uniform log scale: the parameters specify the range of the exponent (a, a + b). Included in CASH.|
 |SVMdegree| two integers, default '1, 6' | Range of the SVM polynomial degree when using a polynomial kernel. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
 |SVMcoef0| two integers, default '0, 1' | Range of SVM homogeneity parameter. We sample on a uniform scale: the parameters specify the range (a, a + b). Included in CASH.|
